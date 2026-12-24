@@ -70,7 +70,7 @@ class _FrontmatterParts:
 
 
 _NEWLINE_RE = re.compile(r"\r\n|\n|\r")
-_DOCUMENT_PATH_RE = re.compile(r"^/(?:docx|wiki)/[^/\s]+/?$")
+_DOCUMENT_PATH_RE = re.compile(r"^/(?:docx|wiki)/[A-Za-z0-9_-]+/?$")
 
 
 def read_document(path: str | os.PathLike[str]) -> MarkdownDocument:
@@ -107,7 +107,10 @@ def _split_frontmatter(text: str) -> _FrontmatterParts | None:
     if not closing:
         raise FrontmatterError("unterminated YAML frontmatter")
     return _FrontmatterParts(
-        opening.group(), text[opening.end():closing.start()], closing.group(), text[closing.end():]
+        opening.group(),
+        text[opening.end() : closing.start()],
+        closing.group(),
+        text[closing.end() :],
     )
 
 
@@ -137,6 +140,8 @@ def _validate_url(value: object) -> str:
         raise FrontmatterError("feishu.url must be a non-empty string")
     if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in value):
         raise FrontmatterError("feishu.url must not contain whitespace or control characters")
+    if any(char in value for char in '<>"\\'):
+        raise FrontmatterError("Invalid document URL")
     try:
         parts = urlsplit(value)
         hostname = parts.hostname

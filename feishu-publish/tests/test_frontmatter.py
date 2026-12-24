@@ -117,7 +117,9 @@ class ReadDocumentTests(FrontmatterTestCase):
         for index, url in enumerate(invalid_urls):
             with self.subTest(url=url):
                 path = self.root / f"invalid-url-{index}.md"
-                rendered = "null" if url is None else repr(url) if isinstance(url, str) else str(url)
+                rendered = (
+                    "null" if url is None else repr(url) if isinstance(url, str) else str(url)
+                )
                 path.write_text(f"---\nfeishu:\n  url: {rendered}\n---\nBody\n", encoding="utf-8")
                 with self.assertRaises(FrontmatterError):
                     read_document(path)
@@ -192,9 +194,13 @@ class WriteBackTests(FrontmatterTestCase):
     def test_edit_during_temporary_write_is_preserved(self):
         self.write_file("original")
         document = read_document(self.path)
-        with mock.patch.object(frontmatter.os, "fsync", side_effect=lambda fd: self.write_file("edited")):
-            with self.assertRaises(StaleWriteError):
-                document.write_back(DOCX_URL, 1)
+        with (
+            mock.patch.object(
+                frontmatter.os, "fsync", side_effect=lambda fd: self.write_file("edited")
+            ),
+            self.assertRaises(StaleWriteError),
+        ):
+            document.write_back(DOCX_URL, 1)
         self.assertEqual(self.path.read_bytes(), b"edited")
 
     def test_writing_via_symlink_preserves_link(self):
@@ -256,16 +262,7 @@ class WriteBackTests(FrontmatterTestCase):
         self.assertEqual(reread.revision, 99)
 
     def test_adds_feishu_mapping_when_frontmatter_has_other_fields(self):
-        self.write_file(
-            "---\n"
-            "# top comment\n"
-            "title: Hello\n"
-            "tags:\n"
-            "  - one\n"
-            "  - two\n"
-            "---\n"
-            "Body\n"
-        )
+        self.write_file("---\n# top comment\ntitle: Hello\ntags:\n  - one\n  - two\n---\nBody\n")
 
         document = read_document(self.path)
         document.write_back(DOCX_URL, 1)
@@ -410,9 +407,11 @@ class WriteBackTests(FrontmatterTestCase):
         self.write_file(original)
         document = read_document(self.path)
 
-        with mock.patch.object(frontmatter.os, "replace", side_effect=OSError("boom")):
-            with self.assertRaises(OSError):
-                document.write_back(DOCX_URL, 1)
+        with (
+            mock.patch.object(frontmatter.os, "replace", side_effect=OSError("boom")),
+            self.assertRaises(OSError),
+        ):
+            document.write_back(DOCX_URL, 1)
 
         self.assertEqual(self.path.read_bytes(), original)
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), [self.path.name])

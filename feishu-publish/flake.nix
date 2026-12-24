@@ -1,5 +1,5 @@
 {
-  description = "Python runtime for feishu-publish";
+  description = "Publish Markdown to Feishu";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -7,16 +7,7 @@
     { nixpkgs, ... }:
     {
       packages = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          python = pkgs.python3.withPackages (ps: [
-            ps.markdown-it-py
-            ps.ruamel-yaml
-          ]);
-        }
+        system: import ./. { pkgs = nixpkgs.legacyPackages.${system}; }
       );
     };
 }

@@ -12,6 +12,11 @@ user. A request to inspect, create, or edit a specific document authorizes that
 operation; deletion, overwrite, sharing, permission changes, and ownership
 transfer require explicit confirmation for the target document.
 
+For an explicit `feishu-publish` invocation, let its script handle the bound
+Markdown file. That invocation authorizes its revision-checked replacement
+after comment archiving. Do not apply that authorization to manual edits,
+first adoption, conflicts or a different document.
+
 ## Preflight
 
 1. Find the CLI and inspect authentication. If `lark-cli` is not executable
